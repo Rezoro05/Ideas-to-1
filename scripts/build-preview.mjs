@@ -10,6 +10,7 @@ const js = (await readFile(dir + m[1], "utf8")).replace(/<\/script/gi, "<\\/scri
 html = html.replace(scriptTag, () => `<script type="module">${js}</script>`);
 const head = html.match(/<head>([\s\S]*?)<\/head>/)[1]
   .replace(/<meta charset="utf-8">|<meta name="viewport"[^>]*>|<link rel="canonical"[^>]*>/g, "");
+const search = `<meta name="claude:search" content="Preview of Revaz (Rez) Kuparadze's personal website, a portfolio. Paper planes fly over a grid and each opens a project page; there are About, Craft and book-a-call sections. Cream, yellow and cobalt blue design.">`;
 const body = html.match(/<body>([\s\S]*)<\/body>/)[1];
-await writeFile(dir + "preview.html", head + body);
+await writeFile(dir + "preview.html", head.replace("</title>", () => "</title>" + search) + body);
 console.log("preview.html", Math.round((head + body).length / 1024) + " KB");
