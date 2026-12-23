@@ -8,7 +8,7 @@ const { idea } = Astro.props as { idea?: Idea };
   <div class="sheet-inner">
     <button class="back" id="back" type="button">← Back to the sky</button>
     <div class="eyebrow" id="sheet-eyebrow">{idea && ideaEyebrow(idea)}</div>
-    <div class="sheet-title-row"><img class="sheet-icon" id="sheet-icon" alt="" src={idea?.icon} hidden={!idea?.icon}><h2 id="sheet-title">{idea?.title}</h2></div>
+    <div class="sheet-title-row"><img class="sheet-icon" id="sheet-icon" alt="" src={idea?.icon} hidden={!idea?.icon}><h1 id="sheet-title">{idea?.title}</h1></div>
     <p class="lede" id="sheet-lede">{idea?.lede}</p>
     <div class="sheet-extra" id="sheet-extra" set:html={idea ? ideaExtraHtml(idea) : ""} />
     <a class="sheet-link" id="sheet-link" target="_blank" rel="noopener" href={idea?.url} hidden={!idea?.url}>{idea?.url && ideaLinkText(idea)}</a>

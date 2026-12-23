@@ -102,6 +102,36 @@ test("an idea closed right after opening never sticks open", async ({ page }) =>
   }
 });
 
+test("an open idea keeps keyboard focus inside, and closing it returns focus to where it was opened", async ({ page }) => {
+  await fakeServices(page);
+  await page.goto("/");
+  await page.locator('.plane[data-slug="vinyl"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#back")).toBeFocused();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".wrap"))).toBe(false);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator('.plane[data-slug="vinyl"]')).toBeFocused();
+});
+
+test("colored bands reach the edges of the screen", async ({ page }) => {
+  await fakeServices(page);
+  await page.goto("/");
+  expect(await page.evaluate(() => { const r = document.body.getBoundingClientRect(); return [r.left, document.documentElement.clientWidth - r.right]; })).toEqual([0, 0]);
+});
+
+test("a closed About story leaves nothing to tab into", async ({ page }) => {
+  await fakeServices(page);
+  await page.goto("/about/");
+  const abk = page.locator('.node-btn[data-stop="abk"]');
+  await abk.click();
+  await expect(page.locator("#stop-inner .panel-link")).toBeVisible();
+  await abk.click();
+  await expect(page.locator("#stop-inner .panel-link")).toBeHidden();
+});
+
 test("planes always fly right side up (belly down), whichever way they head", async ({ page }) => {
   test.setTimeout(60_000);
   await fakeServices(page);
@@ -329,6 +359,13 @@ test.describe("phone", () => {
       return out;
     });
     expect(worst).toBeLessThanOrEqual(1);
+  });
+  test("buttons are easy to tap (44px tall)", async ({ page }) => {
+    await fakeServices(page);
+    for (const [path, sels] of [["/", ["#book", "#closing-book"]], ["/about/", ["#book4", ".b-link"]], ["/econsul/", ["#back", "#sheet-link"]]] as const) {
+      await page.goto(path);
+      for (const sel of sels) for (const h of await page.locator(sel).evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetHeight))) expect(h, path + sel).toBeGreaterThanOrEqual(44);
+    }
   });
   test("menu and footer links are easy to tap (44px tall)", async ({ page }) => {
     await fakeServices(page);

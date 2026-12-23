@@ -58,6 +58,18 @@ export function separationSteer(plane: Plane, others: readonly Plane[], config: 
   return push;
 }
 
+/** Labels sit beside their planes, so planes that are near each other sideways drift apart in height until neither covers a label. */
+export function laneSteer(plane: Plane, others: readonly Plane[], config: FlightConfig): Vec {
+  let push = 0;
+  for (const o of others) {
+    const dx = Math.abs(plane.position.x - o.position.x), dy = plane.position.y - o.position.y;
+    if (dx >= config.labelReach || Math.abs(dy) >= config.laneGap) continue;
+    const away = dy !== 0 ? Math.sign(dy) : plane.slug < o.slug ? -1 : 1; // level planes still part, in opposite directions
+    push += away * config.laneStrength * (1 - Math.abs(dy) / config.laneGap);
+  }
+  return v(0, push);
+}
+
 /** A soft spring back inside the margin. */
 export function boundsSteer(plane: Plane, bounds: Bounds, config: FlightConfig): Vec {
   const m = config.boundsMargin, k = 3;
@@ -91,7 +103,8 @@ export function step(world: World, input: StepInput, config: FlightConfig): Worl
     }
     if (mode === "paused") return plane;
     const others = world.planes.filter((o) => o.slug !== plane.slug);
-    const steer = add(add(wanderSteer(plane, world, config), separationSteer(plane, others, config)), boundsSteer(plane, input.bounds, config));
+    const steer = [separationSteer(plane, others, config), laneSteer(plane, others, config), boundsSteer(plane, input.bounds, config)]
+      .reduce(add, wanderSteer(plane, world, config));
     let velocity = add(plane.velocity, scale(steer, dt));
     if (len(velocity) > config.cruise * 1.5) velocity = scale(velocity, Math.exp(-config.throwDamping * dt));
     velocity = clampLen(velocity, config.maxSpeed);

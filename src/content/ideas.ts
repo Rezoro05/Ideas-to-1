@@ -38,7 +38,7 @@ export const IDEAS: readonly Idea[] = [
     ],
     media: [
       { src: "ideas/econsul-team.jpg", w: 1400, h: 934, alt: "The eConsul team, about twenty people, posing together in a sunlit forest", caption: "The eConsul team", wide: true },
-      { src: "ideas/econsul-nta-2026.jpg", w: 900, h: 1125, alt: "National Tourism Awards Georgia 2026 poster naming eConsul a nominee for Tourism Tech Innovation", caption: "Winner, Tourism Tech Innovation · National Tourism Awards Georgia 2026" },
+      { src: "ideas/econsul-nta-2026.jpg", w: 900, h: 1125, alt: "National Tourism Awards Georgia 2026 poster naming eConsul a nominee for Tourism Tech Innovation", caption: "Nominated, then won: Tourism Tech Innovation · National Tourism Awards Georgia 2026" },
     ],
   },
   {

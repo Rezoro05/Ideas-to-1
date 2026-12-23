@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createWorld, step, modeOf, boundsSteer, separationSteer, containWithin, EDGE_INSET, MAX_DT, type World, type StepInput } from "../../src/lib/sim";
+import { createWorld, step, modeOf, boundsSteer, separationSteer, laneSteer, containWithin, EDGE_INSET, MAX_DT, type World, type StepInput } from "../../src/lib/sim";
 import { FLIGHT_CONFIGS } from "../../src/lib/motion";
 import { v, len } from "../../src/lib/vec";
 
@@ -50,6 +50,22 @@ describe("steering", () => {
     const a = { slug: "a", position: v(100, 100), velocity: v(0, 0) };
     expect(separationSteer(a, [{ slug: "b", position: v(150, 100), velocity: v(0, 0) }], config).x).toBeLessThan(0);
     expect(separationSteer(a, [{ slug: "b", position: v(100 + config.shieldRadius + 1, 100), velocity: v(0, 0) }], config)).toEqual(v(0, 0));
+  });
+  it("planes whose labels could meet part in height, and only in height", () => {
+    const at = (slug: string, x: number, y: number) => ({ slug, position: v(x, y), velocity: v(0, 0) });
+    const a = at("a", 100, 100), below = at("b", 200, 120);
+    expect(laneSteer(a, [below], config).y).toBeLessThan(0);
+    expect(laneSteer(below, [a], config).y).toBeGreaterThan(0);
+    expect(laneSteer(a, [below], config).x).toBe(0);
+  });
+  it("level planes part in opposite directions instead of staying level", () => {
+    const at = (slug: string, x: number) => ({ slug, position: v(x, 100), velocity: v(0, 0) });
+    expect(laneSteer(at("a", 100), [at("b", 150)], config).y).toBe(-laneSteer(at("b", 150), [at("a", 100)], config).y);
+    expect(laneSteer(at("a", 100), [at("b", 150)], config).y).not.toBe(0);
+  });
+  it("planes far apart sideways or already in their own lane are left alone", () => {
+    const at = (slug: string, x: number, y: number) => ({ slug, position: v(x, y), velocity: v(0, 0) });
+    expect(laneSteer(at("a", 100, 100), [at("b", 100 + config.labelReach, 100), at("c", 100, 100 + config.laneGap)], config).y).toBe(0);
   });
   it("on phones, side-by-side planes repel from farther away than stacked ones (labels sit to the side)", () => {
     const lite = FLIGHT_CONFIGS.lite, a = { slug: "a", position: v(100, 100), velocity: v(0, 0) };

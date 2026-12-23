@@ -27,9 +27,11 @@ export function urlModeOf(doc: Document): UrlMode {
 }
 
 export function createRouter(mode: UrlMode): Router {
-  const sheet = byId("sheet"), back = byId("back");
+  const sheet = byId("sheet"), back = byId("back"), page = document.querySelector<HTMLElement>(".wrap")!;
   const views: Record<View, HTMLElement> = { home: byId("view-home"), about: byId("view-about"), craft: byId("view-craft") };
   let view: View = "home";
+  /** What had keyboard focus when an idea opened, so closing it puts the visitor back where they were. */
+  let opener: HTMLElement | null = null;
   const href = (name: string) => hrefFor(name, mode);
   const nameNow = () => nameFromLocation(location, mode);
 
@@ -56,13 +58,20 @@ export function createRouter(mode: UrlMode): Router {
     fillSheet(slug);
     sheet.style.setProperty("--ox", origin ? origin.x + "px" : "50%");
     sheet.style.setProperty("--oy", origin ? origin.y + "px" : "50%");
+    if (!page.inert) opener = document.activeElement instanceof HTMLElement && page.contains(document.activeElement) ? document.activeElement : null;
     openWithTransition(sheet);
+    page.inert = true; // the page behind an open idea can't be tabbed into or read out
     if (nameNow() !== slug) history.pushState(null, "", href(slug));
     document.title = `${idea.title} · ${SITE.owner}`;
     back.focus({ preventScroll: true });
   }
 
-  const closeIdea = () => closeAfterTransition(sheet, 700);
+  function closeIdea(): void {
+    closeAfterTransition(sheet, 700);
+    page.inert = false;
+    opener?.focus({ preventScroll: true });
+    opener = null;
+  }
 
   function render(): void {
     if (mode.kind === "paths") {
