@@ -41,9 +41,9 @@ export const STOPS: readonly Stop[] = [
     links: [["craft", "See the work in Craft →"]],
   },
   {
-    id: "momo", year: "2018", name: "Momo", desc: "Idea for Tbilisi hackathon · 1st place",
+    id: "momo", year: "2018", name: "Momo", desc: "Cleaner air for Tbilisi’s streets · 1st place, hackathon",
     title: "Momo", when: "2018", role: "Hackathon team",
-    text: "Winning project at the Idea for Tbilisi hackathon.",
+    text: "A project to clean the polluted air on Tbilisi’s streets. During the Idea for Tbilisi hackathon we built a prototype that cleaned the air by 43% within a 25-meter radius. It was designed to pull lead and other hazardous materials out of the air and trap them in HEPA filters.",
     awards: [["1st place", "Idea for Tbilisi hackathon · 3,000 GEL prize", "2018"]],
     photo: { src: "about/award-idea-for-tbilisi-2018.jpg", alt: "Holding the Idea for Tbilisi first-place cheque, 3,000 GEL", caption: "Idea for Tbilisi 2018", w: 720, h: 960 },
   },

@@ -314,6 +314,27 @@ test("About: a stop opens its story, again closes it, and its links lead on", as
   await expect(page.locator("#sheet-title")).toHaveText("IDEA SKY");
 });
 
+test("About: Momo tells what it was", async ({ page }) => {
+  await fakeServices(page);
+  await page.goto("/about/");
+  await page.locator('.node-btn[data-stop="momo"]').click();
+  await expect(page.locator("#stop-inner")).toContainText("43% within a 25-meter radius");
+});
+
+test("the multi-tool waits folded, opens when scrolled to, and a tap folds and reopens it", async ({ page }) => {
+  await fakeServices(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const knife = page.locator("#multitool");
+  await expect(knife).toHaveClass(/folded/);
+  await knife.scrollIntoViewIfNeeded();
+  await expect(knife).toHaveClass(/opening/);
+  await expect(knife).toHaveClass("multitool", { timeout: 6000 }); // settled open
+  await knife.dispatchEvent("click");
+  await expect(knife).toHaveClass(/folded/);
+  await expect(knife).toHaveClass(/opening/);
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("shows the plain list instead of the sky, and it still opens ideas", async ({ page }) => {
@@ -327,6 +348,7 @@ test.describe("reduced motion", () => {
     await expect(page.locator("#sheet")).toBeHidden();
     await expect(page.locator(".roles-all")).toBeVisible(); // no turning line: all roles at once
     await expect(page.locator("#role-rotor")).toBeHidden();
+    await expect(page.locator("#multitool")).not.toHaveClass(/folded/); // the multi-tool is simply open
     await expect(page.locator(".loader")).toBeHidden(); // no intro with reduced motion
   });
 });

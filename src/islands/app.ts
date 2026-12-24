@@ -7,6 +7,7 @@ import { createRouter, urlModeOf } from "./router";
 import { startSky } from "./sky";
 import { startPathPanel } from "./path-panel";
 import { startRoleRotor } from "./rotor";
+import { startKnife, whenOnScreen } from "./knife";
 import { ROLE_INTERVAL_MS } from "../content/home";
 import { byId, prefersReducedMotion, randomBytes } from "./dom";
 
@@ -29,6 +30,8 @@ export function startSite(): void {
   }
 
   startRoleRotor({ root: document.getElementById("role-rotor"), intervalMs: ROLE_INTERVAL_MS, reducedMotion });
+  const knife = document.querySelector<HTMLElement>("#multitool");
+  startKnife({ root: knife, reducedMotion, whenSeen: whenOnScreen(knife) });
   startPathPanel((target, r) => {
     if (target === "craft" || target === "home" || target === "about") router.go(target);
     else router.openIdea(target, v(r.left, r.top));
