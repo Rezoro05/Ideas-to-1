@@ -25,7 +25,7 @@ export function startPathPanel(follow: (target: string, from: DOMRect) => void):
   }));
   narrow.addEventListener("change", () => { if (current) place(current); });
 
-  // Links inside panels and the eConsul branches: go to a view or open an idea
+  // Links inside panels and the branches under a stop: go to a view or open an idea
   document.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>(".panel-link");
     if (b) follow(b.dataset.target!, b.getBoundingClientRect());

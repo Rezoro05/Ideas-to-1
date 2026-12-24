@@ -24,10 +24,10 @@ export const IDEAS: readonly Idea[] = [
   {
     slug: "econsul", title: "eConsul", year: "2022", line: "Georgia's largest visa and immigration tech startup.",
     icon: "ideas/econsul-icon.png", url: "https://econsul.io/en", urlLabel: "econsul.io",
-    lede: "Founded and scaled the largest visa and immigration tech startup in Georgia to $500K+ annual revenue and 22 people, profitable within 3 months.",
+    lede: "Founded and scaled the largest visa and immigration tech startup in Georgia to $500K+ annual revenue and 22 employees, profitable within 3 months.",
     facts: [
       ["Role", "🚀 Co-Founder · 💡 Head of Product"],
-      ["Scale", "$500K+ annual revenue · 22 people · 10K+ users surveyed"],
+      ["Scale", "$500K+ annual revenue · 22 employees · 10K+ users surveyed"],
       ["Quality", "NPS 79 · 17% fewer application errors · 30% faster Time-to-Yes"],
       ["Recognition", [
         "Winner, Tourism Tech Innovation · National Tourism Awards Georgia (2026)",

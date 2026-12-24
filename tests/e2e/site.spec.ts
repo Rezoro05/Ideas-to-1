@@ -314,6 +314,15 @@ test("About: a stop opens its story, again closes it, and its links lead on", as
   await expect(page.locator("#sheet-title")).toHaveText("IDEA SKY");
 });
 
+test("About: AI-built products lists each product under it, and each opens its page", async ({ page }) => {
+  await fakeServices(page);
+  for (const [slug, title] of [["ideasky", "IDEA SKY"], ["vinyl", "Vinyl Scanner"]] as const) {
+    await page.goto("/about/");
+    await page.locator(`.node.now .b-link[data-target="${slug}"]`).click();
+    await expect(page.locator("#sheet-title")).toHaveText(title);
+  }
+});
+
 test("About: Momo tells what it was", async ({ page }) => {
   await fakeServices(page);
   await page.goto("/about/");
